@@ -94,11 +94,22 @@ void NMI_Handler(void)
 void HardFault_Handler(void)
 {
   /* USER CODE BEGIN HardFault_IRQn 0 */
+
+	//==========================================
+	RCC->APB1ENR |= RCC_APB1ENR_PWREN;
+	(void)RCC->APB1ENR; // Read-back delay 1 siklus bus APB1 setelah enable clock
+	PWR->CR |= PWR_CR_DBP;
+
+	uint32_t bkp_idx = 2U;
+	// 2. Tulis langsung ke register BKP0R + offset (bkp_idx * 4 byte)
+	volatile uint32_t *bkp_reg = (&RTC->BKP0R) + bkp_idx;
+	*bkp_reg = 0x0000FFFF;
+	//==========================================
+
 	WELD_PIN_GPIO_Port->BSRR = (uint32_t)WELD_PIN_Pin << 16U;
 	ENABLE_PIN_GPIO_Port->BSRR = (uint32_t)ENABLE_PIN_Pin << 16U;
 
-	TIM2->CR1 &= ~TIM_CR1_CEN;
-	TIM2->DIER &= ~TIM_DIER_UIE;
+	TIM2->CR1 &= ~TIM_DIER_UIE;
 	TIM2->SR &= ~TIM_SR_UIF;
 
 	TIM3->CR1 &= ~TIM_CR1_CEN;

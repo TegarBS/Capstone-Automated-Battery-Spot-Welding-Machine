@@ -16,6 +16,9 @@
 
 uint32_t lastTick = 0;
 
+bool heartbeat_Sequencer_before = false;
+bool heartbeat_Komunikasi_before = false;
+
 void Task_Monitor(void *pvParameters) {
 
 	for(uint32_t t = 0; t < 200; t += 10) {
@@ -27,6 +30,16 @@ void Task_Monitor(void *pvParameters) {
 	lastTick = HAL_GetTick();   // TAMBAHAN 1: titik awal hitung
 
     while(1) {
+
+    	if (heartbeat_Sequencer && !heartbeat_Sequencer_before){
+    		heartbeat_Sequencer_before = true;
+    		HAL_RTCEx_BKUPWrite(&hrtc, RTC_BKP_DR0, 0xFFFF0000);
+    	}
+
+    	if (heartbeat_Komunikasi && !heartbeat_Komunikasi_before){
+    		heartbeat_Komunikasi_before = true;
+    		HAL_RTCEx_BKUPWrite(&hrtc, RTC_BKP_DR1, 0xFFFF0000);
+    	}
 
     	if (heartbeat_Sequencer == true && heartbeat_Komunikasi == true) {
 
@@ -45,14 +58,20 @@ void Task_Monitor(void *pvParameters) {
 			heartbeat_Sequencer = false;
 			heartbeat_Komunikasi = false;
 
+			heartbeat_Sequencer_before = false;
+			HAL_RTCEx_BKUPWrite(&hrtc, RTC_BKP_DR0, 0x0000FFFF);
+
+			heartbeat_Komunikasi_before = false;
+			HAL_RTCEx_BKUPWrite(&hrtc, RTC_BKP_DR1, 0x0000FFFF);
+
 			lastTick = HAL_GetTick();   // TAMBAHAN 2: catat waktu blok ini dieksekusi
 			isErrorSave = false;        // (opsional, sesuai komentar Anda: normal kembali)
 		}
 
     	// TAMBAHAN 3: blok di atas belum dieksekusi selama 100 ms
-    	if ((HAL_GetTick() - lastTick) >= 100) {
-    		isErrorSave = true;
-    	}
+//    	if ((HAL_GetTick() - lastTick) >= 100) {
+//    		isErrorSave = true;
+//    	}
 
         // --- 1. UPDATE REGISTER MODBUS (MONITORING POSISI) ---
 		int32_t currentX_pulse = motorX.getCurrentPositionPulse();

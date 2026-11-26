@@ -16,6 +16,9 @@ uint16_t tesreset = 0;
 
 uint8_t txBuffer[256];
 
+uint8_t counterTimeOutModbus = 0;
+uint8_t counterHardResetModbus = 0;
+
 // --- Konstanta Modbus ---
 const uint16_t MODBUS_COIL_ON = 0xFF00;
 const uint8_t  MODBUS_EXCEPTION_ILLEGAL_FUNCTION   	= 0x01;
@@ -114,6 +117,8 @@ void Task_Komunikasi(void *pvParameters) {
 
     while(1) {
         if (xSemaphoreTake(Sem_DataDiterima, pdMS_TO_TICKS(50)) == pdTRUE) {
+        	counterTimeOutModbus = 0;
+        	counterHardResetModbus = 0;
         	errorCode = 200;
 
 			if (rxIndex == 0) {
@@ -186,8 +191,24 @@ void Task_Komunikasi(void *pvParameters) {
             }
         }
 
-        else{}
+        else{
+        	counterTimeOutModbus++;
+        }
         heartbeat_Komunikasi = true;
+
+        if (counterTimeOutModbus >= 20){
+            isAborted = true;
+            isPaused = false;
+            isBusy = false;
+
+            counterTimeOutModbus = 0;
+            counterHardResetModbus++;
+        }
+
+        if (counterHardResetModbus >= 5){
+        	counterHardResetModbus = 0;
+        	NVIC_SystemReset();
+        }
     }
 }
 

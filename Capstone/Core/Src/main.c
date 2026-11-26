@@ -22,6 +22,7 @@
 #include "dma.h"
 #include "i2c.h"
 #include "iwdg.h"
+#include "rtc.h"
 #include "tim.h"
 #include "usart.h"
 #include "gpio.h"
@@ -102,6 +103,7 @@ int main(void)
   MX_USART2_UART_Init();
   MX_I2C1_Init();
   MX_TIM5_Init();
+  MX_RTC_Init();
   /* USER CODE BEGIN 2 */
   MachineApp_Init();
   /* USER CODE END 2 */
@@ -187,14 +189,14 @@ void SystemClock_Config(void)
 //void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 //{
 //  /* USER CODE BEGIN Callback 0 */
-////////
+//////////
 //  /* USER CODE END Callback 0 */
 //  if (htim->Instance == TIM11)
 //  {
 //    HAL_IncTick();
 //  }
 //  /* USER CODE BEGIN Callback 1 */
-////////
+//////////
 //  /* USER CODE END Callback 1 */
 //}
 

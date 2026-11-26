@@ -200,6 +200,8 @@ extern IWDG_HandleTypeDef hiwdg;
 
 extern I2C_HandleTypeDef hi2c1;
 
+extern RTC_HandleTypeDef hrtc;
+
 // =========================================================
 // Variabel "Detak Jantung" (Heartbeat) untuk setiap Task
 // =========================================================

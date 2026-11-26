@@ -48,6 +48,10 @@ void MachineApp_Init(void) {
 	//Hapus bendera reset di memori hardware,
 	__HAL_RCC_CLEAR_RESET_FLAGS();
 
+	// Aktifkan clock untuk PWR dan Backup Domain
+	__HAL_RCC_PWR_CLK_ENABLE();
+	HAL_PWR_EnableBkUpAccess();
+
     // Buat Semaphore & Queue
     SinyalPosisiTercapai = xSemaphoreCreateBinary();
     Sem_DataDiterima = xSemaphoreCreateBinary();
@@ -81,6 +85,7 @@ void Task_Sequencer(void *pvParameters) {
 //	while (kode_alarm_sistem == 1){
 //
 //	}
+
 
     while(1) {
         if (isAborted) {
@@ -171,6 +176,7 @@ bool Wait_Motors_Reach_Target(bool includeZ = false) {
     while (motorX.isMoving() || motorY.isMoving() || (includeZ && motorZ.isMoving())) {
         xSemaphoreTake(SinyalPosisiTercapai, pdMS_TO_TICKS(20));
         heartbeat_Sequencer = true; // LAPOR MANDOR IWDG!
+        //HAL_RTCEx_BKUPWrite(&hrtc, 0, 0xDEADBEEF);
 
         if (isAborted) return false; // Tembus seketika jika E-Stop ditekan
     }
