@@ -8,7 +8,6 @@
 #include "main.h"
 #include "GlobalData.h"
 
-
 // --- CALLBACK INTERUPSI PERANGKAT KERAS (ZERO-BLOCKING) ---
 extern "C" void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim) {
 
@@ -83,7 +82,7 @@ extern "C" void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin) {
 	bool isHit = false;
 
 	// 1. Deteksi Limit Switch Sumbu X
-	if (GPIO_Pin == LIMIT_X_Pin) {
+	if (GPIO_Pin == LIMIT_X_Pin ){//&& !is_testing_exti) {
 		motorX.stop(); // Timer X mati instan
 		isHit = true;
 	}

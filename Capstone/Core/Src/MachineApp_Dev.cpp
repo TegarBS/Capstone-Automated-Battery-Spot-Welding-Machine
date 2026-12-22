@@ -11,6 +11,7 @@
 #include "Communication.h"
 #include "GlobalData.h"
 #include "UtilitasDanPerhitungan.h"
+#include "Latensi.h"
 
 #include "FungsiEEPROM.h"
 #include "Monitor.h"
@@ -52,6 +53,8 @@ void MachineApp_Init(void) {
 	__HAL_RCC_PWR_CLK_ENABLE();
 	HAL_PWR_EnableBkUpAccess();
 
+	DWT_Init();
+
     // Buat Semaphore & Queue
     SinyalPosisiTercapai = xSemaphoreCreateBinary();
     Sem_DataDiterima = xSemaphoreCreateBinary();
@@ -69,7 +72,9 @@ void MachineApp_Init(void) {
 void MachineApp_Loop(void) {}
 
 void Task_Sequencer(void *pvParameters) {
+
 	Delay_With_Watchdog(1000, heartbeat_Sequencer); // Jeda inisialisasi hardware
+
 
 	//Menunggu data konfigurasi dari Task Storage
     while(!isConfigLoaded){
@@ -248,11 +253,11 @@ bool Homing_Silinder_Z(void) {
 void Perform_Homing_Sequence(void) {
     Update_Motor_Param_Homing_From_Settings();
 
-   if (!Homing_Silinder_Z()) {
-	   isAborted = true;
-	   Set_Mesin_Error(301);
-	   return;
-   }
+//   if (!Homing_Silinder_Z()) {
+//	   isAborted = true;
+//	   Set_Mesin_Error(301);
+//	   return;
+//   }
 
     // --- TAHAP 1: SEEK ---
     isNavigating = true;
@@ -268,6 +273,9 @@ void Perform_Homing_Sequence(void) {
 
     if (HAL_GPIO_ReadPin(LIMIT_Z_GPIO_Port, LIMIT_Z_Pin) == LIMIT_Z_Pressed) motorZ.stop();
     else motorZ.setTargetPulse(-999999);
+
+//	Run_EXTI_Latency_Test();
+//	Compute_Latency_Stats(exti_samples, 100, &exti_stats);
 
     if (!Wait_Motors_Reach_Target(true)) return;
 

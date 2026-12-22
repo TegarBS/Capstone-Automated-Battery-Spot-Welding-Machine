@@ -12,6 +12,13 @@
 #include "GlobalData.h"
 #include "UtilitasDanPerhitungan.h"
 
+#include "Latensi.h"
+
+#define WARMUP_SAMPLES   5
+#define MEASURE_SAMPLES  100
+#define TOTAL_SAMPLES    (WARMUP_SAMPLES + MEASURE_SAMPLES)
+#define TS_MAX_VALID     3000
+
 uint16_t tesreset = 0;
 
 uint8_t txBuffer[256];
@@ -105,6 +112,7 @@ enum ErrorCode{
 
 };
 
+uint8_t ts_dropped_count;
 // =========================================================
 // TASK KOMUNIKASI (PARSER MODBUS RTU ZERO-QUEUE)
 // =========================================================
@@ -117,6 +125,44 @@ void Task_Komunikasi(void *pvParameters) {
 
     while(1) {
         if (xSemaphoreTake(Sem_DataDiterima, pdMS_TO_TICKS(50)) == pdTRUE) {
+
+        	//Testing TS  ===================
+
+        	if (is_testing) {
+				t_end = DWT->CYCCNT;
+
+//				uint32_t latency = t_end - t_start;
+//
+//				if (latency <= TS_MAX_VALID) {
+//				    if (raw_idx >= WARMUP_SAMPLES && raw_idx < TOTAL_SAMPLES) {
+//				        samples[raw_idx - WARMUP_SAMPLES] = latency;
+//				    }
+//				    raw_idx++;
+//
+//				    if (raw_idx >= TOTAL_SAMPLES) {
+//				        is_testing = 0;
+//				        Compute_Latency_Stats(samples, MEASURE_SAMPLES, &stats);
+//				    }
+//				} else {
+//				    // Opsional: catat berapa kali lonjakan terbuang
+//				    ts_dropped_count++;
+//				}
+
+				if (raw_idx >= WARMUP_SAMPLES && raw_idx < TOTAL_SAMPLES) {
+					samples[raw_idx - WARMUP_SAMPLES] = t_end - t_start;
+				}
+				raw_idx++;
+
+				if (raw_idx >= TOTAL_SAMPLES) {
+					is_testing = 0;
+					Compute_Latency_Stats(samples, MEASURE_SAMPLES, &stats);
+				}
+			}
+
+        	vTaskDelay(pdMS_TO_TICKS(1));
+
+        	//Testing TS  ===================
+
         	counterTimeOutModbus = 0;
         	counterHardResetModbus = 0;
         	errorCode = 200;
@@ -228,6 +274,11 @@ extern "C" void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart) {
         if (rxIndex == 8) {
         	if (Sem_DataDiterima != NULL) {
 				BaseType_t xHigherPriorityTaskWoken = pdFALSE;
+
+				if (is_testing) {
+				    t_start = DWT->CYCCNT;
+				}
+
 				xSemaphoreGiveFromISR(Sem_DataDiterima, &xHigherPriorityTaskWoken);
 				portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
 			}
