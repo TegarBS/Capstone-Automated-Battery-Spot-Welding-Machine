@@ -126,40 +126,40 @@ void Task_Komunikasi(void *pvParameters) {
     while(1) {
         if (xSemaphoreTake(Sem_DataDiterima, pdMS_TO_TICKS(50)) == pdTRUE) {
 
-        	//Testing TS  ===================
-
-        	if (is_testing) {
-				t_end = DWT->CYCCNT;
-
-//				uint32_t latency = t_end - t_start;
+//        	//Testing TS  ===================
 //
-//				if (latency <= TS_MAX_VALID) {
-//				    if (raw_idx >= WARMUP_SAMPLES && raw_idx < TOTAL_SAMPLES) {
-//				        samples[raw_idx - WARMUP_SAMPLES] = latency;
-//				    }
-//				    raw_idx++;
+//        	if (is_testing) {
+//				t_end = DWT->CYCCNT;
 //
-//				    if (raw_idx >= TOTAL_SAMPLES) {
-//				        is_testing = 0;
-//				        Compute_Latency_Stats(samples, MEASURE_SAMPLES, &stats);
-//				    }
-//				} else {
-//				    // Opsional: catat berapa kali lonjakan terbuang
-//				    ts_dropped_count++;
+////				uint32_t latency = t_end - t_start;
+////
+////				if (latency <= TS_MAX_VALID) {
+////				    if (raw_idx >= WARMUP_SAMPLES && raw_idx < TOTAL_SAMPLES) {
+////				        samples[raw_idx - WARMUP_SAMPLES] = latency;
+////				    }
+////				    raw_idx++;
+////
+////				    if (raw_idx >= TOTAL_SAMPLES) {
+////				        is_testing = 0;
+////				        Compute_Latency_Stats(samples, MEASURE_SAMPLES, &stats);
+////				    }
+////				} else {
+////				    // Opsional: catat berapa kali lonjakan terbuang
+////				    ts_dropped_count++;
+////				}
+//
+//				if (raw_idx >= WARMUP_SAMPLES && raw_idx < TOTAL_SAMPLES) {
+//					samples[raw_idx - WARMUP_SAMPLES] = t_end - t_start;
 //				}
-
-				if (raw_idx >= WARMUP_SAMPLES && raw_idx < TOTAL_SAMPLES) {
-					samples[raw_idx - WARMUP_SAMPLES] = t_end - t_start;
-				}
-				raw_idx++;
-
-				if (raw_idx >= TOTAL_SAMPLES) {
-					is_testing = 0;
-					Compute_Latency_Stats(samples, MEASURE_SAMPLES, &stats);
-				}
-			}
-
-        	vTaskDelay(pdMS_TO_TICKS(1));
+//				raw_idx++;
+//
+//				if (raw_idx >= TOTAL_SAMPLES) {
+//					is_testing = 0;
+//					Compute_Latency_Stats(samples, MEASURE_SAMPLES, &stats);
+//				}
+//			}
+//
+////        	vTaskDelay(pdMS_TO_TICKS(1));
 
         	//Testing TS  ===================
 
@@ -825,6 +825,43 @@ void Function_Code_06_WRITE_SINGLE_REGISTER(uint8_t* rxBufferInput, uint8_t len)
             break; // Sisa register aman dan tidak perlu perlakuan khusus
     }
 
+	//Testing TS  ===================
+
+	if (is_testing) {
+		t_end = DWT->CYCCNT;
+
+//				uint32_t latency = t_end - t_start;
+//
+//				if (latency <= TS_MAX_VALID) {
+//				    if (raw_idx >= WARMUP_SAMPLES && raw_idx < TOTAL_SAMPLES) {
+//				        samples[raw_idx - WARMUP_SAMPLES] = latency;
+//				    }
+//				    raw_idx++;
+//
+//				    if (raw_idx >= TOTAL_SAMPLES) {
+//				        is_testing = 0;
+//				        Compute_Latency_Stats(samples, MEASURE_SAMPLES, &stats);
+//				    }
+//				} else {
+//				    // Opsional: catat berapa kali lonjakan terbuang
+//				    ts_dropped_count++;
+//				}
+
+		if (raw_idx >= WARMUP_SAMPLES && raw_idx < TOTAL_SAMPLES) {
+			samples[raw_idx - WARMUP_SAMPLES] = t_end - t_start;
+		}
+		raw_idx++;
+
+		if (raw_idx >= TOTAL_SAMPLES) {
+			is_testing = 0;
+			Compute_Latency_Stats(samples, MEASURE_SAMPLES, &stats);
+		}
+	}
+
+//        	vTaskDelay(pdMS_TO_TICKS(1));
+
+//        	Testing TS  ===================
+
     // 4. JIKA DATA VALID: Baru Lakukan Penyimpanan dan Kirim ACK
     if (isDataValid == true) {
 
@@ -834,6 +871,8 @@ void Function_Code_06_WRITE_SINGLE_REGISTER(uint8_t* rxBufferInput, uint8_t len)
         vTaskDelay(pdMS_TO_TICKS(5));
         HAL_UART_Transmit_DMA(&huart1, rxBufferInput, len);
     }
+
+
 }
 
 // =========================================================

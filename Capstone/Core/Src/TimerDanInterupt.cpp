@@ -8,6 +8,8 @@
 #include "main.h"
 #include "GlobalData.h"
 
+#include "Latensi.h"
+
 // --- CALLBACK INTERUPSI PERANGKAT KERAS (ZERO-BLOCKING) ---
 extern "C" void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim) {
 
@@ -62,7 +64,13 @@ extern "C" void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim) {
         isNavigating = false;
 
         // Bangunkan Task_Sequencer
+
         BaseType_t xHigherPriorityTaskWoken = pdFALSE;
+
+//		if (is_testing) {
+//			t_start = DWT->CYCCNT;
+//		}
+
         xSemaphoreGiveFromISR(SinyalPosisiTercapai, &xHigherPriorityTaskWoken);
         portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
     }

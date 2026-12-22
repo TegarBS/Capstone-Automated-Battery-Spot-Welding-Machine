@@ -18,6 +18,11 @@
 
 #define SETTLING_TIME_MS 200
 
+#define WARMUP_SAMPLES   5
+#define MEASURE_SAMPLES  100
+#define TOTAL_SAMPLES    (WARMUP_SAMPLES + MEASURE_SAMPLES)
+#define TS_MAX_VALID     3000
+
 void Task_Sequencer(void *pvParameters);
 
 bool Wait_Motors_Reach_Target(bool includeZ);
@@ -180,6 +185,43 @@ void Task_Sequencer(void *pvParameters) {
 bool Wait_Motors_Reach_Target(bool includeZ = false) {
     while (motorX.isMoving() || motorY.isMoving() || (includeZ && motorZ.isMoving())) {
         xSemaphoreTake(SinyalPosisiTercapai, pdMS_TO_TICKS(20));
+
+//    	//Testing TS  ===================
+//
+//			if (is_testing) {
+//				t_end = DWT->CYCCNT;
+//
+//	//				uint32_t latency = t_end - t_start;
+//	//
+//	//				if (latency <= TS_MAX_VALID) {
+//	//				    if (raw_idx >= WARMUP_SAMPLES && raw_idx < TOTAL_SAMPLES) {
+//	//				        samples[raw_idx - WARMUP_SAMPLES] = latency;
+//	//				    }
+//	//				    raw_idx++;
+//	//
+//	//				    if (raw_idx >= TOTAL_SAMPLES) {
+//	//				        is_testing = 0;
+//	//				        Compute_Latency_Stats(samples, MEASURE_SAMPLES, &stats);
+//	//				    }
+//	//				} else {
+//	//				    // Opsional: catat berapa kali lonjakan terbuang
+//	//				    ts_dropped_count++;
+//	//				}
+//
+//				if (raw_idx >= WARMUP_SAMPLES && raw_idx < TOTAL_SAMPLES) {
+//					samples[raw_idx - WARMUP_SAMPLES] = t_end - t_start;
+//				}
+//				raw_idx++;
+//
+//				if (raw_idx >= TOTAL_SAMPLES) {
+//					is_testing = 0;
+//					Compute_Latency_Stats(samples, MEASURE_SAMPLES, &stats);
+//				}
+//			}
+//
+//    	//Testing TS  ===================
+//        }
+
         heartbeat_Sequencer = true; // LAPOR MANDOR IWDG!
         //HAL_RTCEx_BKUPWrite(&hrtc, 0, 0xDEADBEEF);
 
@@ -320,13 +362,13 @@ void Perform_Auto_Weld_Cycle(void) {
 
 		isBusy = true;
 
-		if(HAL_GPIO_ReadPin(REED_TOP_GPIO_Port, REED_TOP_Pin) != REED_TOP_ON){
-		   if (!Homing_Silinder_Z()) {
-			   isAborted = true;
-			   Set_Mesin_Error(301);
-			   return;
-		   }
-		}
+//		if(HAL_GPIO_ReadPin(REED_TOP_GPIO_Port, REED_TOP_Pin) != REED_TOP_ON){
+//		   if (!Homing_Silinder_Z()) {
+//			   isAborted = true;
+//			   Set_Mesin_Error(301);
+//			   return;
+//		   }
+//		}
 
 		if (configLas.startKolom > configLas.totalKolom || configLas.startBaris > configLas.totalBaris) {
 			indexKolomAktual = 0;
@@ -389,11 +431,11 @@ void Perform_Auto_Weld_Cycle(void) {
 
         isPerformWeld = true;
 
-		if (!Eksekusi_Las()) {
-			// TERJADI ERROR PNEUMATIK!
-			isAborted = true;
-			return;
-		}
+//		if (!Eksekusi_Las()) {
+//			// TERJADI ERROR PNEUMATIK!
+//			isAborted = true;
+//			return;
+//		}
 
         mesinOdo.totalTitikLas++;
 
