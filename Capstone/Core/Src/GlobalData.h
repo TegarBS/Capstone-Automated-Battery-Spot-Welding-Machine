@@ -14,7 +14,7 @@
 #include "StepperMotor.h"
 
 #define TOTAL_HOLDING_REGISTERS 80
-#define TOTAL_INPUT_REGISTER 10
+#define TOTAL_INPUT_REGISTER 40
 #define TOTAL_COILS 10
 #define TOTAL_DISCRETE_INPUT 10
 

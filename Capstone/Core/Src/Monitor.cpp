@@ -8,6 +8,8 @@
 #include "Monitor.h"
 #include "GlobalData.h"
 
+#include "Latensi.h"
+
 /**
  * Task monitoring lokasi real-time
  * Blinking LED untuk monitor kondisi STM32
@@ -19,53 +21,68 @@ uint32_t lastTick = 0;
 bool heartbeat_Sequencer_before = false;
 bool heartbeat_Komunikasi_before = false;
 
-void Task_Monitor(void *pvParameters) {
+#define BKP_STATE_OK       0xFFFF0000U  // Sehat / pulih
+#define BKP_STATE_WAITING  0x5555AAAAU  // Normal (standby, bukan error)
+#define BKP_STATE_TIMEOUT  0x0000FFFFU  // Benar-benar hang (lewat batas waktu)
 
-	for(uint32_t t = 0; t < 200; t += 10) {
+// Sesuaikan dengan waktu kerja terlama task Anda (misal task paling lambat 150 ms -> isi 500 ms).
+// Pastikan juga IWDG hardware timeout lebih besar dari periode loop Task_Monitor (50 ms) + margin.
+#define SOFT_TIMEOUT_MS    500U
+
+void Task_Monitor(void *pvParameters) {
+	for (uint32_t t = 0; t < 200; t += 10) {
 		vTaskDelay(pdMS_TO_TICKS(10));
 		HAL_IWDG_Refresh(&hiwdg);
 	}
 
 	uint32_t counter_led = 0;
-	lastTick = HAL_GetTick();   // TAMBAHAN 1: titik awal hitung
+	uint32_t lastTick_Seq = HAL_GetTick();
+	uint32_t lastTick_Kom = HAL_GetTick();
+	bool err_Seq_logged = false;
+	bool err_Kom_logged = false;
 
-    while(1) {
+	while (1) {
+		uint32_t now = HAL_GetTick();
 
-    	if (heartbeat_Sequencer && !heartbeat_Sequencer_before){
-    		heartbeat_Sequencer_before = true;
-    		HAL_RTCEx_BKUPWrite(&hrtc, RTC_BKP_DR0, 0xFFFF0000);
-    	}
+		// --- 1. Pantau Sequencer (DR0) ---
+		if (heartbeat_Sequencer) {
+			heartbeat_Sequencer = false;
+			lastTick_Seq = now;
 
-    	if (heartbeat_Komunikasi && !heartbeat_Komunikasi_before){
-    		heartbeat_Komunikasi_before = true;
-    		HAL_RTCEx_BKUPWrite(&hrtc, RTC_BKP_DR1, 0xFFFF0000);
-    	}
+			if (err_Seq_logged) { // Pulih sebelum IWDG sempat reset
+				err_Seq_logged = false;
+				HAL_RTCEx_BKUPWrite(&hrtc, RTC_BKP_DR0, BKP_STATE_OK);
+			}
+		} else if (!err_Seq_logged && (now - lastTick_Seq) >= SOFT_TIMEOUT_MS) {
+			err_Seq_logged = true;
+			HAL_RTCEx_BKUPWrite(&hrtc, RTC_BKP_DR0, BKP_STATE_TIMEOUT);
+		}
 
-    	if (heartbeat_Sequencer == true && heartbeat_Komunikasi == true) {
+		// --- 2. Pantau Komunikasi (DR1) ---
+		if (heartbeat_Komunikasi) {
+			heartbeat_Komunikasi = false;
+			lastTick_Kom = now;
 
-			// Sistem Sehat Total! Tendang Watchdog Hardware
+			if (err_Kom_logged) { // Pulih sebelum IWDG sempat reset
+				err_Kom_logged = false;
+				HAL_RTCEx_BKUPWrite(&hrtc, RTC_BKP_DR1, BKP_STATE_OK);
+			}
+		} else if (!err_Kom_logged && (now - lastTick_Kom) >= SOFT_TIMEOUT_MS) {
+			err_Kom_logged = true;
+			HAL_RTCEx_BKUPWrite(&hrtc, RTC_BKP_DR1, BKP_STATE_TIMEOUT);
+		}
+
+		// --- 3. Refresh Watchdog hanya jika KEDUA task masih dalam batas sehat ---
+		if ((now - lastTick_Seq) < SOFT_TIMEOUT_MS &&
+			(now - lastTick_Kom) < SOFT_TIMEOUT_MS) {
+
 			HAL_IWDG_Refresh(&hiwdg);
 
-	        // --- 2. KEDIP LED INDIKATOR SISTEM SEHAT ---
-	        counter_led++;
-
-	        if (counter_led >= 10) {
-	            HAL_GPIO_TogglePin(LED_GPIO_Port, LED_Pin);
-	            counter_led = 0;
-	        }
-
-			// Turunkan kembali bendera absen untuk ujian di siklus berikutnya
-			heartbeat_Sequencer = false;
-			heartbeat_Komunikasi = false;
-
-			heartbeat_Sequencer_before = false;
-			HAL_RTCEx_BKUPWrite(&hrtc, RTC_BKP_DR0, 0x0000FFFF);
-
-			heartbeat_Komunikasi_before = false;
-			HAL_RTCEx_BKUPWrite(&hrtc, RTC_BKP_DR1, 0x0000FFFF);
-
-			lastTick = HAL_GetTick();   // TAMBAHAN 2: catat waktu blok ini dieksekusi
-			isErrorSave = false;        // (opsional, sesuai komentar Anda: normal kembali)
+			counter_led++;
+			if (counter_led >= 10) {
+				HAL_GPIO_TogglePin(LED_GPIO_Port, LED_Pin);
+				counter_led = 0;
+			}
 		}
 
     	// TAMBAHAN 3: blok di atas belum dieksekusi selama 100 ms
@@ -92,6 +109,8 @@ void Task_Monitor(void *pvParameters) {
 
 		Input_Registers[7] = indexKolomAktual + 1;
 		Input_Registers[8] = indexBarisAktual + 1;
+
+		Input_Registers[9] = Backup;
 
 		// Alert ke HMI
 		Holding_Registers[12] = kode_alarm_sistem;

@@ -23,6 +23,8 @@ volatile uint32_t t_end = 0;
 volatile uint32_t raw_idx = 0;
 volatile uint8_t  is_testing = 0;
 
+volatile uint16_t Backup = 99;
+
 uint32_t samples[MEASURE_SAMPLES];
 
 // Fungsi pembanding untuk mengurutkan array uint32_t (ascending)

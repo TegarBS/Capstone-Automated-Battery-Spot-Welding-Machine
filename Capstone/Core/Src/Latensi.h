@@ -31,6 +31,8 @@ extern volatile uint8_t  is_testing;
 
 extern uint32_t samples[MEASURE_SAMPLES];
 
+extern volatile uint16_t Backup;
+
 int compare_u32(const void *a, const void *b);
 float calc_percentile(const uint32_t *sorted, uint16_t n, float p);
 void Compute_Latency_Stats(uint32_t *samples, uint16_t n, LatencyStats_t *out);
