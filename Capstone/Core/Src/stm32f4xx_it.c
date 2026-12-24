@@ -204,18 +204,6 @@ void DebugMon_Handler(void)
 void EXTI0_IRQHandler(void)
 {
   /* USER CODE BEGIN EXTI0_IRQn 0 */
-//	if (is_testing_exti) {
-//		t_end_exti = DWT->CYCCNT;
-//
-//		// Buang 5 sampel pertama (warm-up), simpan 100 sampel berikutnya
-//		if (exti_raw_idx >= 5 && exti_raw_idx < 105) {
-//			exti_samples[exti_raw_idx - 5] = t_end_exti - t_start_exti;
-//		}
-//		exti_raw_idx++;
-//	}
-//
-//	// 2. Jalankan handler HAL bawaan (otomatis membersihkan EXTI->PR)
-//	HAL_GPIO_EXTI_IRQHandler(GPIO_PIN_5);
 
   /* USER CODE END EXTI0_IRQn 0 */
   HAL_GPIO_EXTI_IRQHandler(LIMIT_X_Pin);

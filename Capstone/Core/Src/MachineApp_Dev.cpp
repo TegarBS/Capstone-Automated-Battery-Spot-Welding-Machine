@@ -110,9 +110,6 @@ void MachineApp_Init(void) {
 	HAL_RTCEx_BKUPWrite(&hrtc, RTC_BKP_DR4, BKP_STATE_OK);
 	HAL_RTCEx_BKUPWrite(&hrtc, RTC_BKP_DR5, 0xFFFFFFFF);
 
-
-	DWT_Init();
-
     // Buat Semaphore & Queue
     SinyalPosisiTercapai = xSemaphoreCreateBinary();
     Sem_DataDiterima = xSemaphoreCreateBinary();
@@ -133,7 +130,6 @@ void Task_Sequencer(void *pvParameters) {
 
 	Delay_With_Watchdog(1000, heartbeat_Sequencer); // Jeda inisialisasi hardware
 
-
 	//Menunggu data konfigurasi dari Task Storage
     while(!isConfigLoaded){
         vTaskDelay(pdMS_TO_TICKS(10));
@@ -144,20 +140,8 @@ void Task_Sequencer(void *pvParameters) {
 	HAL_GPIO_WritePin(STEP_Y_GPIO_Port, STEP_Y_Pin , GPIO_PIN_SET);
 	HAL_GPIO_WritePin(STEP_Z_GPIO_Port, STEP_Z_Pin , GPIO_PIN_SET);
 
-	// Menunggu ACK HMI, jika pop up dibuat
-//	while (kode_alarm_sistem == 1){
-//
-//	}
-
 
     while(1) {
-
-    	if(is_testing){
-    		while(1){
-    			vTaskDelay(pdMS_TO_TICKS(1));
-    		}
-    	}
-
         if (isAborted) {
             Handle_Emergency_Abort();
         }
@@ -224,14 +208,6 @@ void Task_Sequencer(void *pvParameters) {
         	HAL_GPIO_WritePin(WELD_PIN_GPIO_Port, WELD_PIN_Pin, GPIO_PIN_RESET);
         	isCMDWelderON = false;
         	isWelderON = true;
-
-//            //        	Testing TS  ===================
-//            if (is_testing) {
-//            	isPerformWeld = true;
-//            }
-//
-//            //        	Testing TS  ===================
-
         }
 
 
@@ -253,54 +229,12 @@ void Task_Sequencer(void *pvParameters) {
 bool Wait_Motors_Reach_Target(bool includeZ = false) {
     while (motorX.isMoving() || motorY.isMoving() || (includeZ && motorZ.isMoving())) {
         xSemaphoreTake(SinyalPosisiTercapai, pdMS_TO_TICKS(20));
-
-//    	//Testing TS  ===================
-//
-//			if (is_testing) {
-//				t_end = DWT->CYCCNT;
-//
-//	//				uint32_t latency = t_end - t_start;
-//	//
-//	//				if (latency <= TS_MAX_VALID) {
-//	//				    if (raw_idx >= WARMUP_SAMPLES && raw_idx < TOTAL_SAMPLES) {
-//	//				        samples[raw_idx - WARMUP_SAMPLES] = latency;
-//	//				    }
-//	//				    raw_idx++;
-//	//
-//	//				    if (raw_idx >= TOTAL_SAMPLES) {
-//	//				        is_testing = 0;
-//	//				        Compute_Latency_Stats(samples, MEASURE_SAMPLES, &stats);
-//	//				    }
-//	//				} else {
-//	//				    // Opsional: catat berapa kali lonjakan terbuang
-//	//				    ts_dropped_count++;
-//	//				}
-//
-//				if (raw_idx >= WARMUP_SAMPLES && raw_idx < TOTAL_SAMPLES) {
-//					samples[raw_idx - WARMUP_SAMPLES] = t_end - t_start;
-//				}
-//				raw_idx++;
-//
-//				if (raw_idx >= TOTAL_SAMPLES) {
-//					is_testing = 0;
-//					Compute_Latency_Stats(samples, MEASURE_SAMPLES, &stats);
-//				}
-//			}
-//
-//    	//Testing TS  ===================
-//        }
-
         heartbeat_Sequencer = true; // LAPOR MANDOR IWDG!
-        //HAL_RTCEx_BKUPWrite(&hrtc, 0, 0xDEADBEEF);
 
         if (isAborted) return false; // Tembus seketika jika E-Stop ditekan
     }
     return true;
 }
-
-
-
-
 
 void Handle_Emergency_Abort(void) {
 	uint32_t startTime;
@@ -343,16 +277,6 @@ void Handle_Emergency_Abort(void) {
 	   heartbeat_Sequencer = true;
     }
     Silinder_Hold();
-
-//    //        	Testing TS  ===================
-//    if (is_testing) {
-//    	isBusy = true;
-//    	isCMDWelderON = true;
-//    }
-//
-//    //        	Testing TS  ===================
-
-
 }
 
 bool Homing_Silinder_Z(void) {
@@ -374,8 +298,6 @@ bool Homing_Silinder_Z(void) {
 
     return true;
 }
-
-
 
 void Perform_Homing_Sequence(void) {
     Update_Motor_Param_Homing_From_Settings();
@@ -400,9 +322,6 @@ void Perform_Homing_Sequence(void) {
 
     if (HAL_GPIO_ReadPin(LIMIT_Z_GPIO_Port, LIMIT_Z_Pin) == LIMIT_Z_Pressed) motorZ.stop();
     else motorZ.setTargetPulse(-999999);
-
-//	Run_EXTI_Latency_Test();
-//	Compute_Latency_Stats(exti_samples, 100, &exti_stats);
 
     if (!Wait_Motors_Reach_Target(true)) return;
 
@@ -523,9 +442,6 @@ void Perform_Auto_Weld_Cycle(void) {
 		}
 
         mesinOdo.totalTitikLas++;
-
-        //Delay_With_Watchdog(500, heartbeat_Sequencer);
-
         isPerformWeld = false;
     }
 
@@ -600,33 +516,32 @@ bool Eksekusi_Las(void) {
 	}
 
 	errorCode = 300;
-//	uint32_t startTime;
+	uint32_t startTime;
 
-//    Silinder_Down();
-//
-//    startTime = HAL_GetTick();
-//
-//    if (isAborted) return false;
-//
-//
-//    // MENUNGGU REED SWITCH BAWAH TERSENTUH
-//
-//    while (HAL_GPIO_ReadPin(REED_BOTTOM_GPIO_Port, REED_BOTTOM_Pin) != REED_BOTTOM_ON) {
-//
-//        vTaskDelay(pdMS_TO_TICKS(1));
-//
-//        // Pengecekan Timeout (Jika macet lebih dari 2 detik)
-//        if ((HAL_GetTick() - startTime) > eepromSettings.time_out_pneumatic_ms) {
-//
-//            //Silinder_Up();// Paksa naikkan silinder
-//            Set_Mesin_Error(302);
-//            return false;
-//        }
-//
-//
-//        heartbeat_Sequencer = true;
-//        errorCode = 301;
-//    }
+    Silinder_Down();
+
+    startTime = HAL_GetTick();
+
+    if (isAborted) return false;
+
+
+    // MENUNGGU REED SWITCH BAWAH TERSENTUH
+
+    while (HAL_GPIO_ReadPin(REED_BOTTOM_GPIO_Port, REED_BOTTOM_Pin) != REED_BOTTOM_ON) {
+
+        vTaskDelay(pdMS_TO_TICKS(1));
+
+        // Pengecekan Timeout (Jika macet lebih dari 2 detik)
+        if ((HAL_GetTick() - startTime) > eepromSettings.time_out_pneumatic_ms) {
+
+            //Silinder_Up();// Paksa naikkan silinder
+            Set_Mesin_Error(302);
+            return false;
+        }
+
+        heartbeat_Sequencer = true;
+        errorCode = 301;
+    }
 
     if (isAborted) return false;
 
@@ -652,68 +567,10 @@ bool Eksekusi_Las(void) {
 			// Normal
 			heartbeat_Sequencer = true;
 		} else {
-			// FATAL ERROR
-
-//	        // Testing ========================================================
-//
-//	    	if (is_testing) {
-//	    		t_start = DWT->CYCCNT;
-//	    	}
-//
-//	    	// Testing =========================================================
-
-
-
-
-
 			heartbeat_Sequencer = true;
 			HAL_GPIO_WritePin(WELD_PIN_GPIO_Port, WELD_PIN_Pin, GPIO_PIN_RESET);
 			HAL_GPIO_WritePin(ENABLE_PIN_GPIO_Port, ENABLE_PIN_Pin, GPIO_PIN_RESET);
 			HAL_TIM_Base_Stop_IT(&htim5);
-
-
-//			//Testing TS  ===================
-//
-//						    	if (is_testing) {
-//						    		t_end = DWT->CYCCNT;
-//
-//						    //				uint32_t latency = t_end - t_start;
-//						    //
-//						    //				if (latency <= TS_MAX_VALID) {
-//						    //				    if (raw_idx >= WARMUP_SAMPLES && raw_idx < TOTAL_SAMPLES) {
-//						    //				        samples[raw_idx - WARMUP_SAMPLES] = latency;
-//						    //				    }
-//						    //				    raw_idx++;
-//						    //
-//						    //				    if (raw_idx >= TOTAL_SAMPLES) {
-//						    //				        is_testing = 0;
-//						    //				        Compute_Latency_Stats(samples, MEASURE_SAMPLES, &stats);
-//						    //				    }
-//						    //				} else {
-//						    //				    // Opsional: catat berapa kali lonjakan terbuang
-//						    //				    ts_dropped_count++;
-//						    //				}
-//
-//						    		if (raw_idx < SAMPLE_R2) {
-//						    			samples_R2[raw_idx] = t_end - t_start;
-//						    			sample_decimal[raw_idx] = (t_end - t_start)/84000.0f;
-//						    			Input_Registers[10+raw_idx] = ((sample_decimal[raw_idx]))* 1000;
-//						    			status_WELD[raw_idx] = (GPIOB->ODR >> 6) & 1;
-//						    			status_ENABLE[raw_idx] = (GPIOB->ODR >> 5) & 1;
-//						    		}
-//						    		raw_idx++;
-//
-//						    		if (raw_idx >= SAMPLE_R2) {
-//						    			is_testing = 0;
-//						    			Compute_Latency_Stats(samples_R2, SAMPLE_R2, &stats);
-//						    		}
-//						    	}
-//
-//						    //        	vTaskDelay(pdMS_TO_TICKS(1));
-//
-//						    //        	Testing TS  ===================
-
-
 			Set_Mesin_Error(303);
 			isWelderON = false;
 			return false;
@@ -724,23 +581,23 @@ bool Eksekusi_Las(void) {
 
     errorCode = 302;
 
-//    // SILINDER NAIK
-//    Silinder_Up();
-//    startTime = HAL_GetTick();
-//
-//    // MENUNGGU REED SWITCH ATAS TERSENTUH (POSISI AMAN)
-//
-//    while (HAL_GPIO_ReadPin(REED_TOP_GPIO_Port, REED_TOP_Pin) != REED_TOP_ON) {
-//
-//        vTaskDelay(pdMS_TO_TICKS(1));
-//
-//        if ((HAL_GetTick() - startTime) > eepromSettings.time_out_pneumatic_ms) {
-//        	Set_Mesin_Error(301);
-//            return false; // Berhenti dan lapor error
-//        }
-//
-//        heartbeat_Sequencer = true;
-//    }
+    // SILINDER NAIK
+    Silinder_Up();
+    startTime = HAL_GetTick();
+
+    // MENUNGGU REED SWITCH ATAS TERSENTUH (POSISI AMAN)
+
+    while (HAL_GPIO_ReadPin(REED_TOP_GPIO_Port, REED_TOP_Pin) != REED_TOP_ON) {
+
+        vTaskDelay(pdMS_TO_TICKS(1));
+
+        if ((HAL_GetTick() - startTime) > eepromSettings.time_out_pneumatic_ms) {
+        	Set_Mesin_Error(301);
+            return false; // Berhenti dan lapor error
+        }
+
+        heartbeat_Sequencer = true;
+    }
 
     Silinder_Hold();
 

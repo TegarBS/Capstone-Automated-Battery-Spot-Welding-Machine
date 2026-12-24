@@ -27,13 +27,6 @@ extern "C" void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim) {
     }
 
     if (htim->Instance == TIM5) {
-
-
-//    	if (is_testing) {
-//    		return;
-//    	}
-
-
 		// 1. MATIKAN API LAS SECARA INSTAN! (Presisi 1 mikrodetik)
 		HAL_GPIO_WritePin(WELD_PIN_GPIO_Port, WELD_PIN_Pin, GPIO_PIN_RESET);
 
@@ -72,11 +65,6 @@ extern "C" void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim) {
         // Bangunkan Task_Sequencer
 
         BaseType_t xHigherPriorityTaskWoken = pdFALSE;
-
-//		if (is_testing) {
-//			t_start = DWT->CYCCNT;
-//		}
-
         xSemaphoreGiveFromISR(SinyalPosisiTercapai, &xHigherPriorityTaskWoken);
         portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
     }

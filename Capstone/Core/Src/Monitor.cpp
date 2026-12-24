@@ -85,11 +85,6 @@ void Task_Monitor(void *pvParameters) {
 			}
 		}
 
-    	// TAMBAHAN 3: blok di atas belum dieksekusi selama 100 ms
-//    	if ((HAL_GetTick() - lastTick) >= 100) {
-//    		isErrorSave = true;
-//    	}
-
         // --- 1. UPDATE REGISTER MODBUS (MONITORING POSISI) ---
 		int32_t currentX_pulse = motorX.getCurrentPositionPulse();
 		int32_t currentY_pulse = motorY.getCurrentPositionPulse();
