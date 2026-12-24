@@ -4,7 +4,6 @@
 ![FreeRTOS](https://img.shields.io/badge/RTOS-FreeRTOS-green)
 ![C++](https://img.shields.io/badge/Language-C%2FC%2B%2B-00599C?logo=cplusplus&logoColor=white)
 ![Modbus](https://img.shields.io/badge/Protocol-Modbus%20RTU%20(RS--485)-orange)
-![Status](https://img.shields.io/badge/Testing-in%20progress-yellow)
 
 A moving-bed, 3-axis automated spot welding machine for assembling lithium-ion battery packs (18650 / 21700 cylindrical cells with pure nickel strip). An **STM32F401** running **FreeRTOS** controls the motion, pneumatic electrode head and weld trigger, while the operator configures the weld matrix from a **Haiwell HMI** over **Modbus RTU (RS-485)**.
 
@@ -148,8 +147,6 @@ The HMI is the **master** and the STM32 is the **slave** over RS-485 (via an RS-
 ---
 
 ## 🧪 Testing & Performance
-
-> 🚧 **Testing is in progress.** Results will be added as each test is completed.
 
 Seven test aspects were agreed with the project supervisor. The table lists the pass criteria; results are filled in as testing finishes.
 
