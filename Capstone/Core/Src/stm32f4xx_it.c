@@ -109,20 +109,20 @@ void HardFault_Handler(void)
 	WELD_PIN_GPIO_Port->BSRR = (uint32_t)WELD_PIN_Pin << 16U;
 	ENABLE_PIN_GPIO_Port->BSRR = (uint32_t)ENABLE_PIN_Pin << 16U;
 
-	TIM2->CR1 &= ~TIM_DIER_UIE;
-	TIM2->SR &= ~TIM_SR_UIF;
-
-	TIM3->CR1 &= ~TIM_CR1_CEN;
-	TIM3->DIER &= ~TIM_DIER_UIE;
-	TIM3->SR &= ~TIM_SR_UIF;
-
-	TIM4->CR1 &= ~TIM_CR1_CEN;
-	TIM4->DIER &= ~TIM_DIER_UIE;
-	TIM4->SR &= ~TIM_SR_UIF;
-
-	TIM5->CR1 &= ~TIM_CR1_CEN;
-	TIM5->DIER &= ~TIM_DIER_UIE;
-	TIM5->SR &= ~TIM_SR_UIF;
+//	TIM2->CR1 &= ~TIM_DIER_UIE;
+//	TIM2->SR &= ~TIM_SR_UIF;
+//
+//	TIM3->CR1 &= ~TIM_CR1_CEN;
+//	TIM3->DIER &= ~TIM_DIER_UIE;
+//	TIM3->SR &= ~TIM_SR_UIF;
+//
+//	TIM4->CR1 &= ~TIM_CR1_CEN;
+//	TIM4->DIER &= ~TIM_DIER_UIE;
+//	TIM4->SR &= ~TIM_SR_UIF;
+//
+//	TIM5->CR1 &= ~TIM_CR1_CEN;
+//	TIM5->DIER &= ~TIM_DIER_UIE;
+//	TIM5->SR &= ~TIM_SR_UIF;
 
 	NVIC_SystemReset();
   /* USER CODE END HardFault_IRQn 0 */
