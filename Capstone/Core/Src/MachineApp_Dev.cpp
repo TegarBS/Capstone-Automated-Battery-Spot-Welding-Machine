@@ -67,9 +67,7 @@ int32_t Find_BKP_Register_Index(RTC_HandleTypeDef *hrtc, uint32_t target_val)
 
 void MachineApp_Init(void) {
 
-	if (__HAL_RCC_GET_FLAG(RCC_FLAG_IWDGRST) != RESET) {
-		Backup = Find_BKP_Register_Index(&hrtc, 0x0000FFFF);
-	}
+	Backup = Find_BKP_Register_Index(&hrtc, 0x0000FFFF);
 
 	// DIAGNOSTIK PENYEBAB RESET (PRE-FLIGHT CHECK)
 	// 1. Cek apakah mesin baru saja di-reset oleh Watchdog
