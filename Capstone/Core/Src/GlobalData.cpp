@@ -22,9 +22,9 @@ Odometer_t mesinOdo = {0};
 // =========================================================
 const uint8_t ACK_OK = 0x01;
 
-GPIO_PinState LIMIT_X_Pressed = GPIO_PIN_RESET;
-GPIO_PinState LIMIT_Y_Pressed = GPIO_PIN_RESET;
-GPIO_PinState LIMIT_Z_Pressed = GPIO_PIN_RESET;
+GPIO_PinState LIMIT_X_Pressed = GPIO_PIN_SET;
+GPIO_PinState LIMIT_Y_Pressed = GPIO_PIN_SET;
+GPIO_PinState LIMIT_Z_Pressed = GPIO_PIN_SET;
 
 GPIO_PinState REED_TOP_ON		= GPIO_PIN_SET;
 GPIO_PinState REED_BOTTOM_ON	= GPIO_PIN_SET;
