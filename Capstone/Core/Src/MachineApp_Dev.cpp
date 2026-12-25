@@ -66,6 +66,9 @@ int32_t Find_BKP_Register_Index(RTC_HandleTypeDef *hrtc, uint32_t target_val)
 
 
 void MachineApp_Init(void) {
+	// Aktifkan clock untuk PWR dan Backup Domain
+	__HAL_RCC_PWR_CLK_ENABLE();
+	HAL_PWR_EnableBkUpAccess();
 
 	Backup = Find_BKP_Register_Index(&hrtc, 0x0000FFFF);
 
@@ -90,16 +93,12 @@ void MachineApp_Init(void) {
 	//Hapus bendera reset di memori hardware,
 	__HAL_RCC_CLEAR_RESET_FLAGS();
 
-	// Aktifkan clock untuk PWR dan Backup Domain
-	__HAL_RCC_PWR_CLK_ENABLE();
-	HAL_PWR_EnableBkUpAccess();
-
-	status_heartbeat_Sequencer = HAL_RTCEx_BKUPRead(&hrtc, RTC_BKP_DR0);
-	status_heartbeat_Komunikasi = HAL_RTCEx_BKUPRead(&hrtc, RTC_BKP_DR1);
-	status_HardFault = HAL_RTCEx_BKUPRead(&hrtc, RTC_BKP_DR2);
-	status_LinkLoss = HAL_RTCEx_BKUPRead(&hrtc, RTC_BKP_DR3);
-	status_ResetHMI = HAL_RTCEx_BKUPRead(&hrtc, RTC_BKP_DR4);
-	waktu_us = HAL_RTCEx_BKUPRead(&hrtc, RTC_BKP_DR5);
+//	status_heartbeat_Sequencer = HAL_RTCEx_BKUPRead(&hrtc, RTC_BKP_DR0);
+//	status_heartbeat_Komunikasi = HAL_RTCEx_BKUPRead(&hrtc, RTC_BKP_DR1);
+//	status_HardFault = HAL_RTCEx_BKUPRead(&hrtc, RTC_BKP_DR2);
+//	status_LinkLoss = HAL_RTCEx_BKUPRead(&hrtc, RTC_BKP_DR3);
+//	status_ResetHMI = HAL_RTCEx_BKUPRead(&hrtc, RTC_BKP_DR4);
+//	waktu_us = HAL_RTCEx_BKUPRead(&hrtc, RTC_BKP_DR5);
 
 	HAL_RTCEx_BKUPWrite(&hrtc, RTC_BKP_DR0, BKP_STATE_WAITING);
 	HAL_RTCEx_BKUPWrite(&hrtc, RTC_BKP_DR1, BKP_STATE_WAITING);
