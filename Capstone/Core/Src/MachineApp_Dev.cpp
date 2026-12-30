@@ -198,6 +198,7 @@ void Task_Sequencer(void *pvParameters) {
 		}
 
         else if (isCMDWelderON){
+        	if (isWelderON) continue;
         	HAL_GPIO_WritePin(WELD_PIN_GPIO_Port, WELD_PIN_Pin, GPIO_PIN_SET);
         	Delay_With_Watchdog(500, heartbeat_Sequencer);
         	HAL_GPIO_WritePin(ENABLE_PIN_GPIO_Port, ENABLE_PIN_Pin, GPIO_PIN_SET);
